@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord 2026 - Premium Clone</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configuração de Temas Personalizados do Discord -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        discord: {
+                            blurple: '#5865F2',
+                            green: '#248046',
+                            yellow: '#FEE75C',
+                            fuchsia: '#EB459E',
+                            red: '#ED4245',
+                            dark: '#313338',
+                            darker: '#2b2d31',
+                            darkest: '#1e1f22',
+                            black: '#111214',
+                            textMuted: '#949ba4',
+                            textNormal: '#dbdee1'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilização de Scrollbar Customizada Estilo Discord */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2e3035;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a1b1e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #111214;
+        }
+        /* Animação Pulse sutil para transmissão de tela */
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(88, 101, 242, 0.4); }
+            50% { border-color: rgba(235, 69, 158, 0.8); }
+        }
+        .stream-active {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-discord-black text-discord-textNormal font-sans select-none overflow-hidden h-screen w-screen flex flex-col">
+
+    <!-- 1. TELA DE LOGIN / REGISTRO POR E-MAIL (ATIVA POR PADRÃO) -->
+    <div id="login-screen" class="fixed inset-0 bg-[#1e1f22] z-50 flex items-center justify-center p-4">
+        
+        <!-- CARD DE LOGIN -->
+        <div id="login-card" class="w-full max-w-[480px] bg-discord-dark p-8 rounded-lg shadow-2xl border border-white/5 flex flex-col items-center">
+            <div class="w-16 h-16 bg-discord-blurple rounded-full flex items-center justify-center text-white mb-6 shadow-lg">
+                <i data-lucide="message-square" class="w-9 h-9"></i>
+            </div>
+            
+            <h2 class="text-white text-2xl font-bold text-center">Boas-vindas de volta!</h2>
+            <p class="text-discord-textMuted text-sm text-center mt-1 mb-6">Estamos muito animados em te ver novamente!</p>
+
+            <form onsubmit="handleLogin(event)" class="w-full space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">E-mail <span class="text-discord-red">*</span></label>
+                    <input type="email" id="login-email" required placeholder="nome@exemplo.com" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">Senha <span class="text-discord-red">*</span></label>
+                    <input type="password" id="login-password" required placeholder="Sua senha" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                
+                <div id="login-error-msg" class="text-xs text-discord-red font-semibold hidden"></div>
+
+                <button type="submit" class="w-full bg-discord-blurple hover:bg-opacity-90 text-white font-bold py-3 rounded text-sm transition-all shadow-md mt-2">
+                    Entrar
+                </button>
+            </form>
+            
+            <p class="text-xs text-discord-textMuted mt-4 text-left w-full">
+                Precisando de uma conta? <span onclick="toggleLoginRegisterMode('register')" class="text-discord-blurple hover:underline cursor-pointer font-semibold">Registre-se</span>
+            </p>
+            <p class="text-[11px] text-discord-textMuted mt-4 bg-discord-black/40 p-2 rounded w-full">
+                💡 Conta rápida de teste: <span class="text-white font-mono">user2026@discord.com</span> senha: <span class="text-white font-mono">123</span>
+            </p>
+        </div>
+
+        <!-- CARD DE REGISTRO (OCULTO POR PADRÃO) -->
+        <div id="register-card" class="w-full max-w-[480px] bg-discord-dark p-8 rounded-lg shadow-2xl border border-white/5 flex flex-col items-center hidden">
+            <div class="w-16 h-16 bg-discord-green rounded-full flex items-center justify-center text-white mb-6 shadow-lg">
+                <i data-lucide="user-plus" class="w-9 h-9"></i>
+            </div>
+            
+            <h2 class="text-white text-2xl font-bold text-center">Criar uma conta</h2>
+            <p class="text-discord-textMuted text-sm text-center mt-1 mb-6">Cadastre-se para entrar na nossa simulação do futuro!</p>
+
+            <form onsubmit="handleRegister(event)" class="w-full space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">E-mail <span class="text-discord-red">*</span></label>
+                    <input type="email" id="reg-email" required placeholder="seu-email@provedor.com" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">Nome de Exibição <span class="text-discord-red">*</span></label>
+                    <input type="text" id="reg-displayname" required placeholder="Como as pessoas devem te chamar" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">Nome de Usuário (@tag) <span class="text-discord-red">*</span></label>
+                    <input type="text" id="reg-username" required placeholder="ex: jorge_gamer" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-2 tracking-wider">Senha <span class="text-discord-red">*</span></label>
+                    <input type="password" id="reg-password" required placeholder="Crie uma senha forte" class="w-full bg-discord-black text-white px-3 py-2.5 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple transition-all">
+                </div>
+                
+                <div id="reg-error-msg" class="text-xs text-discord-red font-semibold hidden"></div>
+                <div id="reg-success-msg" class="text-xs text-emerald-400 font-semibold hidden"></div>
+
+                <button type="submit" class="w-full bg-discord-blurple hover:bg-opacity-90 text-white font-bold py-3 rounded text-sm transition-all shadow-md mt-2">
+                    Continuar
+                </button>
+            </form>
+            
+            <p class="text-xs text-discord-textMuted mt-4 text-left w-full">
+                Já tem uma conta? <span onclick="toggleLoginRegisterMode('login')" class="text-discord-blurple hover:underline cursor-pointer font-semibold">Entrar</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL (OCULTO ATÉ O LOGIN) -->
+    <div id="app-container" class="hidden flex flex-col h-full w-full">
+        <!-- BARRA DE NAVEGAÇÃO DE TOPO (Navegação Estilo 2026 com Histórico) -->
+        <header class="h-12 bg-discord-black border-b border-[#1f2023] flex items-center justify-between px-4 z-40 shrink-0">
+            <div class="flex items-center gap-3">
+                <!-- Botões de Histórico (Voltar / Avançar) -->
+                <div class="flex items-center gap-1.5 bg-discord-darker p-1 rounded-md">
+                    <button onclick="navigateHistory(-1)" class="p-1 hover:bg-discord-dark rounded text-discord-textMuted hover:text-white transition-all" title="Voltar">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="navigateHistory(1)" class="p-1 hover:bg-discord-dark rounded text-discord-textMuted hover:text-white transition-all" title="Avançar">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <!-- Indicador do Rust Engine -->
+                <div class="hidden sm:flex items-center gap-2 bg-[#1b1c1e] px-2.5 py-1 rounded text-xs text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Rust Voice Engine v4.2 (Active)</span>
+                </div>
+            </div>
+
+            <!-- Quick Switcher Central -->
+            <div class="flex-1 max-w-md mx-4">
+                <div onclick="openQuickSwitcher()" class="w-full bg-discord-darker hover:bg-discord-dark border border-discord-black/40 text-discord-textMuted hover:text-discord-textNormal px-3 py-1.5 rounded-md text-sm flex items-center justify-between cursor-pointer transition-all">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Buscar ou digitar um link de convite...</span>
+                    </div>
+                    <kbd class="bg-discord-darkest px-1.5 py-0.5 rounded text-[10px] text-discord-textMuted">Ctrl+K</kbd>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Loja GDC 2026 -->
+                <button onclick="openShopModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-indigo-500 text-white font-bold text-xs px-3 py-1.5 rounded-md hover:opacity-90 transition-all shadow-md">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>GDC 2026 SHOP</span>
+                </button>
+                <span class="h-6 w-px bg-discord-darker"></span>
+                <!-- Status de Rede -->
+                <div class="flex items-center gap-1 text-xs text-discord-textMuted">
+                    <i data-lucide="wifi" class="w-4 h-4 text-discord-blurple"></i>
+                    <span id="ping-indicator">14ms</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTAINER PRINCIPAL DA APLICAÇÃO -->
+        <main class="flex flex-1 overflow-hidden relative">
+
+            <!-- 1. BARRA LATERAL ESQUERDA: SERVIDORES -->
+            <nav class="w-[72px] bg-discord-darkest flex flex-col items-center py-3 gap-2 shrink-0 overflow-y-auto overflow-x-hidden z-30">
+                <!-- Botão de Início / DMs -->
+                <button onclick="changeView('friends')" id="server-btn-home" class="group relative flex items-center justify-center w-12 h-12 rounded-3xl hover:rounded-2xl bg-discord-dark hover:bg-discord-blurple text-discord-textNormal hover:text-white transition-all duration-300">
+                    <div class="absolute left-0 w-1 bg-white rounded-r transition-all duration-300 group-hover:h-5 h-2" id="home-indicator"></div>
+                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                    <!-- Tooltip -->
+                    <span class="absolute left-[80px] bg-discord-black text-white text-xs font-bold px-3 py-1.5 rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">Mensagens Diretas</span>
+                </button>
+
+                <div class="w-8 h-[2px] bg-discord-dark rounded my-1"></div>
+
+                <!-- Lista de Servidores Dinâmica -->
+                <div id="servers-container" class="flex flex-col gap-2 w-full items-center">
+                    <!-- Inserido dinamicamente via JS -->
+                </div>
+
+                <!-- Botões Rápidos de Ações -->
+                <button onclick="openCreateServerModal()" class="group relative flex items-center justify-center w-12 h-12 rounded-3xl hover:rounded-2xl bg-discord-dark hover:bg-discord-green text-discord-green hover:text-white transition-all duration-300">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                    <span class="absolute left-[80px] bg-discord-black text-white text-xs font-bold px-3 py-1.5 rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">Criar Servidor</span>
+                </button>
+            </nav>
+
+            <!-- 2. PAINEL DE SUB-NAVEGAÇÃO (CANAIS OU DMS) -->
+            <aside class="w-60 bg-discord-darker flex flex-col shrink-0 z-20">
+                <!-- Cabeçalho Dinâmico -->
+                <div id="sidebar-header" class="h-12 border-b border-discord-black/40 px-4 flex items-center justify-between font-bold shadow-sm shrink-0">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Lista de canais ou contatos -->
+                <div id="sidebar-list" class="flex-1 overflow-y-auto px-2 py-3 flex flex-col gap-0.5">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- PAINEL DO USUÁRIO CONECTADO (FUNDO) -->
+                <div class="h-[76px] bg-discord-black px-2 flex items-center justify-between gap-1 border-t border-discord-darkest shrink-0">
+                    <div class="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-discord-dark flex-1 min-w-0" onclick="openProfileCustomizer()">
+                        <div class="relative flex-shrink-0">
+                            <div id="my-avatar-indicator" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold" style="background-color: var(--my-color, #5865F2)">
+                                U
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-discord-black"></span>
+                        </div>
+                        <div class="min-w-0 leading-tight">
+                            <div class="flex items-center gap-1">
+                                <span id="my-display-name" class="font-bold text-sm text-white truncate">User2026</span>
+                                <span id="my-badge" class="text-xs">👑</span>
+                            </div>
+                            <span id="my-username-tag" class="text-xs text-discord-textMuted block truncate">@user2026</span>
+                        </div>
+                    </div>
+                    <!-- Controles de Áudio do Usuário -->
+                    <div class="flex items-center gap-0.5 flex-shrink-0">
+                        <button onclick="toggleMute()" id="mute-btn" class="p-2 hover:bg-discord-dark rounded text-discord-textMuted hover:text-white transition-all" title="Silenciar Microfone">
+                            <i data-lucide="mic" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="toggleDeafen()" id="deafen-btn" class="p-2 hover:bg-discord-dark rounded text-discord-textMuted hover:text-white transition-all" title="Ensurdecer">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openSettingsModal('appearance')" class="p-2 hover:bg-discord-dark rounded text-discord-textMuted hover:text-white transition-all" title="Configurações">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 3. PAINEL PRINCIPAL DE CONTEÚDO (MUDANÇA DE TELAS) -->
+            <section class="flex-1 bg-discord-dark flex flex-col overflow-hidden relative">
+
+                <!-- TELA: AMIGOS (Home) -->
+                <div id="view-friends" class="flex-1 flex flex-col overflow-hidden hidden">
+                    <div class="h-12 border-b border-discord-black/40 px-4 flex items-center justify-between shadow-sm shrink-0">
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-2 font-bold text-white">
+                                <i data-lucide="users" class="w-5 h-5 text-discord-textMuted"></i>
+                                <span>Amigos</span>
+                            </div>
+                            <span class="h-4 w-px bg-discord-darker"></span>
+                            <div class="flex items-center gap-1.5 text-sm">
+                                <button onclick="filterFriends('online')" id="friend-filter-online" class="px-2 py-1 rounded bg-discord-darker text-white font-medium">Disponíveis</button>
+                                <button onclick="filterFriends('all')" id="friend-filter-all" class="px-2 py-1 rounded text-discord-textMuted hover:bg-discord-darker hover:text-white transition-all">Todos</button>
+                                <button onclick="filterFriends('pending')" id="friend-filter-pending" class="px-2 py-1 rounded text-discord-textMuted hover:bg-discord-darker hover:text-white transition-all relative">
+                                    Pendentes 
+                                    <span id="pending-badge" class="bg-discord-red text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1 hidden">0</span>
+                                </button>
+                                <button onclick="filterFriends('blocked')" id="friend-filter-blocked" class="px-2 py-1 rounded text-discord-textMuted hover:bg-discord-darker hover:text-white transition-all">Bloqueados</button>
+                                <button onclick="openAddFriendSection()" class="px-2 py-1 rounded bg-discord-green hover:opacity-90 text-white font-medium transition-all">Adicionar Amigo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex overflow-hidden">
+                        <!-- Lista de Amigos Filtrada -->
+                        <div class="flex-1 overflow-y-auto p-4">
+                            <!-- Seção Adicionar Amigo -->
+                            <div id="add-friend-section" class="mb-6 bg-discord-darker p-4 rounded-lg border border-discord-blurple/20 hidden">
+                                <h3 class="text-white font-bold text-sm mb-1 uppercase tracking-wide">Adicionar Amigo</h3>
+                                <p class="text-xs text-discord-textMuted mb-3">Você pode adicionar amigos usando o nome de usuário exclusivo deles.</p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="add-friend-username" placeholder="Digite o nome de usuário (ex: alice2026)" class="flex-1 bg-discord-black text-white px-3 py-2 rounded border border-discord-black/60 focus:border-discord-blurple outline-none text-sm">
+                                    <button onclick="sendFriendRequest()" class="bg-discord-blurple hover:bg-opacity-90 text-white px-4 py-2 rounded text-sm font-medium transition-all">Enviar pedido</button>
+                                </div>
+                                <div id="add-friend-feedback" class="text-xs mt-2 hidden"></div>
+                            </div>
+
+                            <div id="friends-list-container" class="flex flex-col gap-1">
+                                <!-- Inserido dinamicamente via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Sidebar da Direita: Atividades Recentes de Jogos -->
+                        <aside class="w-80 border-l border-discord-black/20 p-4 overflow-y-auto hidden lg:flex flex-col gap-4 bg-discord-darker/30">
+                            <h3 class="text-white font-extrabold text-sm uppercase tracking-wider">Ativo Agora</h3>
+                            <div class="flex flex-col gap-3" id="active-now-container">
+                                <!-- Preenchido via JS -->
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- TELA: CHAT ATIVO (Servidores / DMs) -->
+                <div id="view-chat" class="flex-1 flex flex-col overflow-hidden">
+                    <!-- Cabeçalho do Chat -->
+                    <div class="h-12 border-b border-discord-black/40 px-4 flex items-center justify-between shadow-sm shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span id="chat-header-prefix" class="text-discord-textMuted text-xl font-bold">#</span>
+                            <span id="chat-header-name" class="font-bold text-white">chat-geral</span>
+                            <span class="h-4 w-px bg-discord-darker mx-2"></span>
+                            <span id="chat-header-desc" class="text-xs text-discord-textMuted truncate max-w-lg">Canal principal de conversas</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="toggleServerBoostStatus()" id="server-boost-top-btn" class="flex items-center gap-1 bg-gradient-to-r from-fuchsia-600 to-pink-500 hover:scale-105 text-white font-bold text-xs px-2.5 py-1 rounded transition-all">
+                                <i data-lucide="gem" class="w-3.5 h-3.5"></i>
+                                <span id="boost-button-text">Impulsionar Grupo</span>
+                            </button>
+                            <button onclick="toggleMemberList()" class="p-1 hover:bg-discord-darker rounded text-discord-textMuted hover:text-white transition-all" title="Mostrar/Ocultar Membros">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex overflow-hidden">
+                        <!-- Área de Mensagens -->
+                        <div class="flex-1 flex flex-col overflow-hidden">
+                            <!-- Feed de Mensagens -->
+                            <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4">
+                                <!-- Mensagens dinâmicas injetadas via JS -->
+                            </div>
+
+                            <!-- Caixa de Entrada de Texto -->
+                            <div class="p-4 shrink-0">
+                                <form onsubmit="handleSendMessage(event)" class="bg-discord-darker rounded-lg px-4 py-2.5 flex flex-col gap-1.5 border border-discord-black/20 focus-within:border-discord-blurple/50 transition-all">
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" class="text-discord-textMuted hover:text-white transition-all">
+                                            <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                                        </button>
+                                        <input type="text" id="chat-input" placeholder="Conversar em #chat-geral" class="flex-1 bg-transparent border-none outline-none text-discord-textNormal placeholder-discord-textMuted text-sm">
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" class="text-discord-textMuted hover:text-white transition-all">
+                                                <i data-lucide="gift" class="w-5 h-5"></i>
+                                            </button>
+                                            <button type="button" class="text-discord-textMuted hover:text-white transition-all">
+                                                <i data-lucide="smile" class="w-5 h-5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Lista Lateral de Membros / Configurações do Grupo -->
+                        <aside id="chat-members-sidebar" class="w-60 border-l border-discord-black/20 bg-discord-darker flex flex-col overflow-y-auto p-3 shrink-0">
+                            <!-- Será montado dinamicamente via JS -->
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- COMPONENTE: ÁREA DE CHAMADA DE VÍDEO / COMPARTILHAMENTO DE TELA (Ativa quando em canal de voz) -->
+                <div id="call-interface" class="absolute inset-0 bg-discord-black z-10 flex flex-col overflow-hidden hidden">
+                    <!-- Cabeçalho da Chamada -->
+                    <div class="h-12 border-b border-discord-darker flex items-center justify-between px-4 text-white">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-discord-blurple text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wider uppercase">RTC CONECTADO</span>
+                            <span id="call-channel-name" class="font-bold text-sm">Voz Geral</span>
+                            <span class="text-xs text-discord-textMuted" id="call-participants-count">(4 na chamada)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleVoiceInvitePane()" class="text-xs bg-discord-dark hover:bg-discord-darker text-white font-medium px-3 py-1.5 rounded flex items-center gap-1.5 transition-all">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                Convidar para a Voz
+                            </button>
+                            <button onclick="toggleIndividualPopout()" class="p-2 hover:bg-discord-darker rounded text-discord-textMuted hover:text-white transition-all" title="Destacar Pop-out">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Painel de Transmissão de Tela & Vídeo Grid -->
+                    <div class="flex-1 flex overflow-hidden">
+                        <div class="flex-1 p-4 flex flex-col md:flex-row gap-3 overflow-y-auto" id="call-grid">
+                            <!-- Canvas Principal para Transmissão de Tela -->
+                            <div id="screen-share-container" class="flex-1 bg-[#151618] rounded-lg border-2 border-transparent relative flex flex-col items-center justify-center p-2 hidden">
+                                <span class="absolute top-3 left-3 bg-red-600 text-white font-extrabold text-[10px] px-2 py-0.5 rounded tracking-wide uppercase flex items-center gap-1 shadow-md">
+                                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> TRANSMISSÃO AO VIVO
+                                </span>
+                                <!-- Canvas do Stream interativo -->
+                                <canvas id="stream-canvas" class="max-w-full max-h-[75%] rounded border border-white/10 shadow-2xl cursor-grab active:cursor-grabbing"></canvas>
+                                <!-- Instrução de Zoom -->
+                                <p class="text-[11px] text-discord-textMuted mt-2 text-center">Use o scroll do mouse ou arraste para dar Zoom e Pan na transmissão simulada.</p>
+                            </div>
+
+                            <!-- Grid de Usuários na chamada -->
+                            <div id="call-users-grid" class="grid grid-cols-2 gap-3 w-full max-w-full">
+                                <!-- Inserido dinamicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Barra de Convite Flutuante Lateral -->
+                        <aside id="voice-invite-pane" class="w-64 border-l border-discord-darker bg-discord-darkest p-4 overflow-y-auto hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-white font-bold text-xs uppercase tracking-wide">Convidar para Canal</h4>
+                                <button onclick="toggleVoiceInvitePane()" class="text-discord-textMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex flex-col gap-2" id="voice-invite-list">
+                                <!-- Recomendados rápidos preenchidos via JS -->
+                            </div>
+                        </aside>
+                    </div>
+
+                    <!-- Painel de Controle de Call inferior (Fixado) -->
+                    <div class="h-20 bg-discord-darkest border-t border-discord-darker flex items-center justify-between px-6 shrink-0">
+                        <!-- Status de Conexão -->
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                            <div class="leading-tight">
+                                <p class="text-xs font-bold text-white">Voz Conectada</p>
+                                <p class="text-[10px] text-discord-textMuted hover:underline cursor-pointer" onclick="openSettingsModal('developer')">Ver logs de depuração Rust</p>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação Centralizados -->
+                        <div class="flex items-center gap-3">
+                            <button onclick="toggleMute()" id="call-btn-mute" class="p-3 bg-discord-dark hover:bg-discord-darker text-white rounded-full transition-all shadow-md" title="Ativar/Desativar Microfone">
+                                <i data-lucide="mic" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="toggleCamera()" id="call-btn-camera" class="p-3 bg-discord-dark hover:bg-discord-darker text-white rounded-full transition-all shadow-md" title="Ativar Câmera">
+                                <i data-lucide="video" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="toggleScreenShare()" id="call-btn-screenshare" class="p-3 bg-discord-dark hover:bg-discord-darker text-white rounded-full transition-all shadow-md" title="Transmitir Tela (Go Live)">
+                                <i data-lucide="monitor" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="disconnectCall()" class="p-3 bg-discord-red hover:scale-105 text-white rounded-full transition-all shadow-md" title="Desconectar-se">
+                                <i data-lucide="phone-off" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Interface de Usuário Extra -->
+                        <div class="text-xs text-discord-textMuted text-right hidden sm:block">
+                            <p>Qualidade: <span class="text-discord-blurple font-bold">1080p @ 60fps</span></p>
+                            <p id="call-boost-indicator">Áudio: 96kbps (Padrão)</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- TOAST DE COPIAR USERNAME (CUMULATIVO "GODLIKE") -->
+    <div id="username-copy-toast" class="fixed bottom-6 right-6 px-4 py-3 bg-emerald-700 border border-emerald-500 rounded text-white font-black tracking-widest uppercase shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300 z-50 flex flex-col items-center gap-0.5">
+        <span class="text-[10px] text-emerald-200 font-bold tracking-wider">Copiado para a área de transferência!</span>
+        <span id="copy-combo-text" class="text-lg">GODLIKE!!</span>
+    </div>
+
+    <!-- MODAL: CONFIGURAÇÕES GERAIS -->
+    <div id="settings-modal" class="fixed inset-0 bg-discord-black/90 z-50 flex items-center justify-center hidden">
+        <div class="w-full max-w-4xl h-[85vh] bg-[#313338] rounded-lg overflow-hidden flex shadow-2xl border border-white/5">
+            <!-- Sidebar Interno -->
+            <aside class="w-60 bg-[#2b2d31] p-4 flex flex-col gap-1.5 border-r border-discord-black/20 overflow-y-auto">
+                <h4 class="text-xs font-bold text-discord-textMuted uppercase px-2 mb-2">Configurações do App</h4>
+                <button onclick="switchSettingsTab('appearance')" id="settings-tab-appearance" class="w-full text-left px-3 py-2 rounded text-sm font-medium transition-all text-white bg-discord-dark">Aparência</button>
+                <button onclick="switchSettingsTab('accessibility')" id="settings-tab-accessibility" class="w-full text-left px-3 py-2 rounded text-sm font-medium transition-all text-discord-textMuted hover:text-white hover:bg-discord-dark">Acessibilidade</button>
+                <button onclick="switchSettingsTab('developer')" id="settings-tab-developer" class="w-full text-left px-3 py-2 rounded text-sm font-medium transition-all text-discord-textMuted hover:text-white hover:bg-discord-dark">Desenvolvedor (Rust Logs)</button>
+            </aside>
+            <!-- Conteúdo Principal do Modal -->
+            <div class="flex-1 flex flex-col overflow-hidden relative">
+                <!-- Botão Fechar -->
+                <button onclick="closeSettingsModal()" class="absolute top-4 right-4 bg-[#1e1f22] p-1.5 rounded-full hover:bg-discord-red hover:text-white text-discord-textMuted transition-all z-10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+
+                <!-- ABA: APARÊNCIA -->
+                <div id="tab-content-appearance" class="flex-1 p-6 overflow-y-auto space-y-6">
+                    <h2 class="text-white text-xl font-bold">Aparência e Personalização de Perfil</h2>
+                    <p class="text-sm text-discord-textMuted">Mude a sua identidade visual e a de seus cargos do Discord em tempo real.</p>
+                    
+                    <hr class="border-discord-darker">
+
+                    <div class="space-y-4">
+                        <h3 class="text-white font-bold text-sm">Seu Perfil do Discord (Customizável)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Apelendo de Exibição (Display Name)</label>
+                                <input type="text" id="input-display-name" oninput="applyIdentityChanges()" placeholder="Digite seu Display Name" class="w-full bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Tag de Símbolo (Exclusivo)</label>
+                                <input type="text" id="input-profile-tag" oninput="applyIdentityChanges()" placeholder="Ex: [★], 👑, [DEV]" class="w-full bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Sua Cor de Exibição (HEX/RGBA)</label>
+                                <div class="flex gap-2">
+                                    <input type="color" id="input-profile-color" oninput="applyIdentityChanges()" class="w-10 h-9 p-0 bg-transparent border-none cursor-pointer">
+                                    <input type="text" id="input-profile-color-text" oninput="syncColorPicker('profile')" value="#5865F2" class="flex-1 bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA: ACESSIBILIDADE -->
+                <div id="tab-content-accessibility" class="flex-1 p-6 overflow-y-auto space-y-6 hidden">
+                    <h2 class="text-white text-xl font-bold">Acessibilidade</h2>
+                    <p class="text-sm text-discord-textMuted">Ajuste os parâmetros visuais para garantir maior conforto de leitura.</p>
+                    
+                    <hr class="border-discord-darker">
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Tamanho da Fonte das Mensagens</label>
+                            <input type="range" min="12" max="22" value="15" oninput="adjustFontSize(this.value)" class="w-full accent-discord-blurple">
+                            <p class="text-xs text-discord-textMuted mt-1">Fonte atual: <span id="font-size-val">15px</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA: DESENVOLVEDOR (RUST BACKEND LOGS) -->
+                <div id="tab-content-developer" class="flex-1 p-6 overflow-y-auto space-y-4 hidden flex flex-col">
+                    <h2 class="text-white text-xl font-bold">Console de Desenvolvedor e Logs Rust</h2>
+                    <p class="text-sm text-discord-textMuted">Acompanhe as telemetrias e atividades de backend simulados na Engine de Voz em Rust (2026).</p>
+                    
+                    <div class="flex-1 bg-discord-black p-4 rounded font-mono text-xs text-emerald-400 overflow-y-auto border border-emerald-500/20 shadow-inner select-text h-64" id="rust-logs-container">
+                        <!-- Logs inseridos dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GDC 2026 SHOP -->
+    <div id="shop-modal" class="fixed inset-0 bg-discord-black/95 z-50 flex items-center justify-center hidden">
+        <div class="w-full max-w-xl bg-discord-dark rounded-lg overflow-hidden border border-white/5 shadow-2xl flex flex-col">
+            <div class="p-6 bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-500 text-white relative">
+                <button onclick="closeShopModal()" class="absolute top-4 right-4 text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <h2 class="text-2xl font-black italic tracking-wide">GDC 2026 COSMETIC SHOP</h2>
+                <p class="text-xs text-white/80 mt-1">Desbloqueie ornamentos e tags dinâmicas para o seu perfil no cliente de testes do Discord.</p>
+            </div>
+            <div class="p-6 space-y-4 flex-1 overflow-y-auto max-h-[60vh]">
+                <div class="grid grid-cols-1 gap-3">
+                    <!-- Produto 1 -->
+                    <div class="bg-discord-black p-4 rounded-lg flex items-center justify-between border border-white/5 hover:border-pink-500/30 transition-all">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🔥</span>
+                            <div>
+                                <h4 class="text-white font-bold text-sm">Tag Especial de Fogo</h4>
+                                <p class="text-xs text-discord-textMuted">Adiciona o símbolo [🔥] ao seu apelido e cor avermelhada.</p>
+                            </div>
+                        </div>
+                        <button onclick="purchaseCosmetic('🔥', '#FF4500')" class="bg-discord-blurple hover:bg-opacity-90 text-white font-bold text-xs px-3 py-2 rounded transition-all">Aplicar</button>
+                    </div>
+                    <!-- Produto 2 -->
+                    <div class="bg-discord-black p-4 rounded-lg flex items-center justify-between border border-white/5 hover:border-purple-500/30 transition-all">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">⚡</span>
+                            <div>
+                                <h4 class="text-white font-bold text-sm">Tag Sobrecarga Gamer</h4>
+                                <p class="text-xs text-discord-textMuted">Adiciona o símbolo [⚡] ao seu apelido e cor amarela brilhante.</p>
+                            </div>
+                        </div>
+                        <button onclick="purchaseCosmetic('⚡', '#FFD700')" class="bg-discord-blurple hover:bg-opacity-90 text-white font-bold text-xs px-3 py-2 rounded transition-all">Aplicar</button>
+                    </div>
+                    <!-- Produto 3 -->
+                    <div class="bg-discord-black p-4 rounded-lg flex items-center justify-between border border-white/5 hover:border-indigo-500/30 transition-all">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🛸</span>
+                            <div>
+                                <h4 class="text-white font-bold text-sm">Tag Cyber Alien</h4>
+                                <p class="text-xs text-discord-textMuted">Adiciona o símbolo [🛸] ao seu apelido e cor verde neon.</p>
+                            </div>
+                        </div>
+                        <button onclick="purchaseCosmetic('🛸', '#39FF14')" class="bg-discord-blurple hover:bg-opacity-90 text-white font-bold text-xs px-3 py-2 rounded transition-all">Aplicar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: QUICK SWITCHER (Ctrl+K) -->
+    <div id="quick-switcher-modal" class="fixed inset-0 bg-discord-black/80 z-50 flex items-center justify-center hidden" onclick="closeQuickSwitcherOnOverlay(event)">
+        <div class="w-full max-w-lg bg-[#2b2d31] rounded-lg overflow-hidden border border-white/5 shadow-2xl flex flex-col p-4" onclick="event.stopPropagation()">
+            <input type="text" id="quick-switcher-input" onkeyup="handleQuickSwitcherKey(event)" placeholder="Aonde você quer ir? Cole um link de convite ou digite o nome de um canal..." class="w-full bg-discord-black text-white px-4 py-3 rounded border border-none outline-none text-base focus:ring-2 focus:ring-discord-blurple">
+            <p class="text-[10px] text-discord-textMuted mt-2 px-1">DICA: Cole links de convite como <span class="text-discord-blurple">discord.gg/exemplo</span> para ingressar instantaneamente!</p>
+            <div id="quick-switcher-results" class="mt-3 max-h-60 overflow-y-auto space-y-1">
+                <!-- Resultados listados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CRIAR SERVIDOR -->
+    <div id="create-server-modal" class="fixed inset-0 bg-discord-black/80 z-50 flex items-center justify-center hidden">
+        <div class="w-full max-w-md bg-discord-dark rounded-lg overflow-hidden border border-white/5 shadow-2xl flex flex-col p-6">
+            <h2 class="text-white text-xl font-extrabold text-center mb-1">Crie seu servidor</h2>
+            <p class="text-xs text-discord-textMuted text-center mb-6">Dê ao seu novo servidor uma personalidade com um nome e um ícone.</p>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Nome do Servidor</label>
+                    <input type="text" id="create-server-name" placeholder="Servidor de Testes" class="w-full bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Tipo do Canal Inicial</label>
+                    <select id="create-server-type" class="w-full bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm focus:border-discord-blurple">
+                        <option value="default">Canais Clássicos (Texto/Voz)</option>
+                        <option value="spoiler">Canais de Spoiler (Focado em Conteúdo Livre)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 mt-8">
+                <button onclick="closeCreateServerModal()" class="text-discord-textNormal hover:underline text-sm font-medium">Cancelar</button>
+                <button onclick="submitCreateServer()" class="bg-discord-blurple hover:bg-opacity-90 text-white font-bold text-sm px-5 py-2.5 rounded transition-all">Criar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CARGOS E PERMISSÕES (GERENCIADOR) -->
+    <div id="roles-modal" class="fixed inset-0 bg-discord-black/90 z-40 flex items-center justify-center hidden">
+        <div class="w-full max-w-3xl h-[80vh] bg-discord-dark rounded-lg overflow-hidden flex shadow-2xl border border-white/5">
+            <!-- Coluna Esquerda: Lista de Cargos -->
+            <aside class="w-64 bg-discord-darker p-4 flex flex-col border-r border-discord-black/20">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xs font-bold text-discord-textMuted uppercase">Cargos do Servidor</h3>
+                    <button onclick="addNewRole()" class="p-1 hover:bg-discord-dark rounded text-discord-green hover:text-white transition-all" title="Criar Cargo">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="roles-list-container" class="flex-1 overflow-y-auto space-y-1">
+                    <!-- Cargos dinâmicos -->
+                </div>
+            </aside>
+            <!-- Coluna Direita: Detalhes e Permissões do Cargo Selecionado -->
+            <div id="role-editor-container" class="flex-1 flex flex-col overflow-hidden p-6 relative">
+                <!-- Seletor dinâmico via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-OUT DE VÍDEO INDIVIDUAL (MINI PLAYER) -->
+    <div id="popout-individual-window" class="fixed bottom-4 left-4 w-72 h-44 bg-[#151618] border-2 border-discord-blurple rounded-lg shadow-2xl z-50 overflow-hidden hidden flex flex-col">
+        <div class="bg-discord-black px-2 py-1 flex items-center justify-between text-white border-b border-discord-darkest shrink-0">
+            <span class="text-[10px] font-bold">Pop-out Ativo</span>
+            <button onclick="toggleIndividualPopout()" class="text-discord-textMuted hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div class="flex-1 bg-black relative flex items-center justify-center">
+            <canvas id="popout-canvas" class="w-full h-full object-cover"></canvas>
+            <span class="absolute bottom-2 left-2 bg-discord-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">Transmissão Destacada</span>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE EXECUÇÃO PRINCIPAL -->
+    <script>
+        // --- 1. CONFIGURAÇÕES INICIAIS E SISTEMAS DE ESTADO ---
+        let currentView = 'friends'; 
+        let currentServerId = null;
+        let currentChannelId = null;
+        let activeCall = null; // { channelId, isMuted: false, isDeafened: false, isCameraOn: false, isSharingScreen: false }
+        let selectedRoleId = null;
+        let historyStack = [];
+        let historyIndex = -1;
+
+        // "Banco de dados" local simulado para cadastrar e logar contas
+        let registeredUsers = [
+            { email: 'user2026@discord.com', username: 'user2026', displayName: 'User2026', password: '123' }
+        ];
+
+        // Dados Iniciais do Usuário
+        let userProfile = {
+            id: 'me',
+            displayName: 'User2026',
+            tag: '👑',
+            color: '#5865F2',
+            avatarColor: '#5865F2',
+            username: 'user2026'
+        };
+
+        // Estado dos Amigos
+        let friends = [
+            { id: 'alice', username: 'alice2026', displayName: 'Alice Santos', status: 'online', game: 'Valorant 2026 Remaster', color: '#f87171' },
+            { id: 'bob', username: 'bob_rust', displayName: 'Robert Dev', status: 'online', game: 'Vim & Rust Editor', color: '#60a5fa' },
+            { id: 'charlie', username: 'charlie_gdc', displayName: 'Charles Designer', status: 'online', game: 'GDC Shop Manager', color: '#fbbf24' },
+            { id: 'dave', username: 'dave_slow', displayName: 'David Ocioso', status: 'idle', game: 'Sem Atividades', color: '#34d399' }
+        ];
+
+        // Pedidos de amizade simulados (Aceitar e Enviar de Verdade)
+        let friendRequests = [
+            { id: 'eve_req', username: 'eve_segredos', displayName: 'Eve Segredos', direction: 'incoming', color: '#a78bfa' }
+        ];
+        
+        let currentFriendFilter = 'online';
+
+        // Servidores Clássicos e do Futuro
+        let servers = [
+            {
+                id: 'server_1',
+                name: 'Dev Central 2026',
+                icon: '🖥️',
+                channels: [
+                    { id: 'chan_1_1', name: 'boas-vindas', type: 'text', desc: 'Canal de recepção e regras.' },
+                    { id: 'chan_1_2', name: 'chat-geral', type: 'text', desc: 'Canal de chat público e fofocas.' },
+                    { id: 'chan_1_3', name: 'spoiler-alert', type: 'spoiler', desc: 'Canais especiais de Spoiler 2026.' },
+                    { id: 'chan_1_4', name: 'Voz Geral', type: 'voice' },
+                    { id: 'chan_1_5', name: 'Palco GDC', type: 'stage' }
+                ],
+                roles: [
+                    { id: 'role_1', name: 'Admin', color: '#ED4245', permissions: { admin: true, bypassSlowmode: true, manageRoles: true } },
+                    { id: 'role_2', name: 'Moderador', color: '#FEE75C', permissions: { admin: false, bypassSlowmode: true, manageRoles: false } },
+                    { id: 'role_3', name: 'Usuário', color: '#5865F2', permissions: { admin: false, bypassSlowmode: false, manageRoles: false } }
+                ],
+                boostCount: 2
+            },
+            {
+                id: 'server_2',
+                name: 'Gamer Lounge',
+                icon: '🎮',
+                channels: [
+                    { id: 'chan_2_1', name: 'lounge-geral', type: 'text', desc: 'Tudo relacionado a games de 2026.' },
+                    { id: 'chan_2_2', name: 'Salão de Voz', type: 'voice' }
+                ],
+                roles: [
+                    { id: 'role_4', name: 'VIP', color: '#EB459E', permissions: { admin: false, bypassSlowmode: true, manageRoles: false } }
+                ],
+                boostCount: 0
+            }
+        ];
+
+        // Mensagens simuladas
+        let messagesStore = {
+            'chan_1_1': [
+                { authorId: 'alice', name: 'Alice Santos', tag: '✨', text: 'Sejam bem-vindos ao servidor Dev Central 2026!', color: '#f87171' }
+            ],
+            'chan_1_2': [
+                { authorId: 'bob', name: 'Robert Dev', tag: '🦀', text: 'Alguém testou o compilador Rust do Discord hoje? Está rápido demais!', color: '#60a5fa' },
+                { authorId: 'alice', name: 'Alice Santos', tag: '✨', text: 'Sim! As conexões de RTC estão incríveis.', color: '#f87171' }
+            ],
+            'chan_1_3': [
+                { authorId: 'charlie', name: 'Charles Designer', tag: '🛸', text: 'Revelado o novo design holográfico do Discord 2026!', color: '#fbbf24' }
+            ]
+        };
+
+        // Alternador entre Login e Registro
+        function toggleLoginRegisterMode(mode) {
+            const loginCard = document.getElementById('login-card');
+            const registerCard = document.getElementById('register-card');
+            
+            // Limpa mensagens de erro
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('reg-error-msg').classList.add('hidden');
+            document.getElementById('reg-success-msg').classList.add('hidden');
+
+            if (mode === 'register') {
+                loginCard.classList.add('hidden');
+                registerCard.classList.remove('hidden');
+            } else {
+                loginCard.classList.remove('hidden');
+                registerCard.classList.add('hidden');
+            }
+        }
+
+        // --- SISTEMA DE REGISTRO REAL ---
+        function handleRegister(event) {
+            event.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+            const displayName = document.getElementById('reg-displayname').value.trim();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            const errorMsg = document.getElementById('reg-error-msg');
+            const successMsg = document.getElementById('reg-success-msg');
+
+            errorMsg.classList.add('hidden');
+            successMsg.classList.add('hidden');
+
+            // Verifica se o e-mail já está em uso
+            if (registeredUsers.some(u => u.email === email)) {
+                errorMsg.innerText = "Este endereço de e-mail já está sendo utilizado!";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Verifica se o username já está em uso
+            if (registeredUsers.some(u => u.username === username)) {
+                errorMsg.innerText = "Esse nome de usuário já está em uso!";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Salva o usuário no "banco de dados" local
+            registeredUsers.push({
+                email: email,
+                displayName: displayName,
+                username: username,
+                password: password
+            });
+
+            successMsg.innerText = "Conta criada com sucesso! Redirecionando para login...";
+            successMsg.classList.remove('hidden');
+
+            // Limpa formulário de registro
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-displayname').value = '';
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-password').value = '';
+
+            // Vai para o Login automaticamente após 1.5s
+            setTimeout(() => {
+                toggleLoginRegisterMode('login');
+                document.getElementById('login-email').value = email;
+            }, 1500);
+        }
+
+        // --- SISTEMA DE LOGIN COM VALIDAÇÃO REAL ---
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('login-error-msg');
+
+            errorMsg.classList.add('hidden');
+
+            // Procura o usuário cadastrado
+            const user = registeredUsers.find(u => u.email === email);
+
+            if (!user) {
+                errorMsg.innerText = "E-mail não encontrado. Crie uma conta clicando em 'Registre-se'!";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (user.password !== password) {
+                errorMsg.innerText = "Senha incorreta! Tente novamente.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            // Login feito com sucesso! Define os dados do perfil
+            userProfile.username = user.username;
+            userProfile.displayName = user.displayName;
+            
+            // Oculta tela de login e ativa o app principal
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+
+            // Atualiza tags do usuário na interface
+            document.getElementById('my-display-name').innerText = userProfile.displayName;
+            document.getElementById('my-username-tag').innerText = `@${userProfile.username}`;
+            document.getElementById('my-avatar-indicator').innerText = userProfile.displayName.charAt(0).toUpperCase();
+
+            // Sincroniza configurações e renderização inicial
+            document.getElementById('input-display-name').value = userProfile.displayName;
+
+            // Ativa o app
+            applyNavigationState({ view: 'friends', serverId: null, channelId: null });
+            pushToHistory('friends', null, null);
+        }
+
+        // --- 2. CONTROLE DE NAVEGAÇÃO E REUSABILIDADE ---
+        function pushToHistory(view, serverId = null, channelId = null) {
+            if (historyIndex < historyStack.length - 1) {
+                historyStack = historyStack.slice(0, historyIndex + 1);
+            }
+            historyStack.push({ view, serverId, channelId });
+            historyIndex++;
+        }
+
+        function navigateHistory(direction) {
+            let nextIndex = historyIndex + direction;
+            if (nextIndex >= 0 && nextIndex < historyStack.length) {
+                historyIndex = nextIndex;
+                let state = historyStack[historyIndex];
+                applyNavigationState(state);
+            }
+        }
+
+        function applyNavigationState(state) {
+            currentView = state.view;
+            currentServerId = state.serverId;
+            currentChannelId = state.channelId;
+            renderAll();
+        }
+
+        // --- 3. INICIALIZAÇÃO DE ELEMENTOS VISUAIS ---
+        window.onload = function() {
+            lucide.createIcons();
+            startRustEngineSimulation();
+            setupZoomAndPanStream();
+            
+            // Simula ping de internet realístico variando
+            setInterval(() => {
+                const ping = Math.floor(Math.random() * 8) + 12;
+                document.getElementById('ping-indicator').innerText = `${ping}ms`;
+            }, 3000);
+        };
+
+        // Gerador de Logs do Rust Backend (Para aba Dev)
+        function startRustEngineSimulation() {
+            const container = document.getElementById('rust-logs-container');
+            const messages = [
+                "INIT: Rust RTC Audio Engine v4.2.1-stable",
+                "NET: WebRTC Handshake successful with sdp_mid=audio",
+                "RUST: OPUS decoder thread spawned in parallel core #3",
+                "AUDIO: Jitter buffer size stabilized to 4ms",
+                "SYS: Thread lock safety checked: Safe (0 deadlocks)",
+                "NET: Packet routing bypass optimized via Kernel Bypass drivers",
+                "STAGE: RequestToSpeak dispatcher active on channel",
+                "AUDIO: Noise Suppression (AEC-Rust-2026) enabled"
+            ];
+
+            setInterval(() => {
+                const now = new Date().toISOString().split('T')[1].slice(0, 8);
+                const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+                if (container) {
+                    const logEl = document.createElement('p');
+                    logEl.innerHTML = `<span class="text-zinc-500">[${now}]</span> <span class="text-emerald-400">${randomMsg}</span>`;
+                    container.appendChild(logEl);
+                    container.scrollTop = container.scrollHeight;
+                }
+            }, 4000);
+        }
+
+        // --- 4. RENDERIZADOR COMPLETO DA UI ---
+        function renderAll() {
+            renderServers();
+            renderSidebar();
+            renderMainArea();
+            updatePendingBadge();
+            lucide.createIcons();
+        }
+
+        function updatePendingBadge() {
+            const incomingCount = friendRequests.filter(r => r.direction === 'incoming').length;
+            const badge = document.getElementById('pending-badge');
+            if (badge) {
+                if (incomingCount > 0) {
+                    badge.innerText = incomingCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        // Renderização da Barra Lateral de Servidores
+        function renderServers() {
+            const container = document.getElementById('servers-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            servers.forEach(srv => {
+                const isActive = (currentServerId === srv.id && currentView === 'chat');
+                const srvBtn = document.createElement('button');
+                srvBtn.className = `group relative flex items-center justify-center w-12 h-12 rounded-3xl hover:rounded-2xl transition-all duration-300 ${isActive ? 'rounded-2xl bg-discord-blurple text-white' : 'bg-discord-dark hover:bg-discord-blurple text-white'}`;
+                srvBtn.onclick = () => selectServer(srv.id);
+
+                srvBtn.innerHTML = `
+                    <div class="absolute left-0 w-1 bg-white rounded-r transition-all duration-300 ${isActive ? 'h-10' : 'group-hover:h-5 h-0'}"></div>
+                    <span class="text-lg font-bold">${srv.icon || srv.name[0]}</span>
+                    <span class="absolute left-[80px] bg-discord-black text-white text-xs font-bold px-3 py-1.5 rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">${srv.name}</span>
+                `;
+                container.appendChild(srvBtn);
+            });
+        }
+
+        // Seleção de um servidor
+        function selectServer(serverId) {
+            const server = servers.find(s => s.id === serverId);
+            if (server) {
+                const firstTextChannel = server.channels.find(c => c.type === 'text' || c.type === 'spoiler');
+                currentServerId = serverId;
+                currentChannelId = firstTextChannel ? firstTextChannel.id : null;
+                currentView = 'chat';
+                pushToHistory('chat', currentServerId, currentChannelId);
+                renderAll();
+            }
+        }
+
+        // Renderização do Sidebar Médio (Canais ou Lista de DMs)
+        function renderSidebar() {
+            const header = document.getElementById('sidebar-header');
+            const list = document.getElementById('sidebar-list');
+            if (!header || !list) return;
+
+            if (currentView === 'friends') {
+                // Modo DMs / Amigos
+                document.getElementById('home-indicator').className = "absolute left-0 w-1 bg-white rounded-r h-10 transition-all";
+                document.getElementById('server-btn-home').className = "group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-discord-blurple text-white transition-all";
+
+                header.innerHTML = `
+                    <span class="text-white text-sm">Mensagens Diretas</span>
+                    <button onclick="openQuickSwitcher()" class="text-discord-textMuted hover:text-white" title="Nova Conversa"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                `;
+
+                // Monta lista de Conversas Individuais ou DMs de Grupo
+                list.innerHTML = `
+                    <button onclick="changeView('friends')" class="w-full flex items-center gap-2.5 px-2 py-2 rounded text-sm text-white font-medium bg-discord-dark mb-2">
+                        <i data-lucide="users" class="w-5 h-5 text-discord-textMuted"></i>
+                        <span>Amigos</span>
+                    </button>
+                    <div class="px-2 mb-1.5 text-xs font-bold text-discord-textMuted uppercase tracking-wider">Conversas Recentes</div>
+                `;
+
+                friends.forEach(fr => {
+                    list.innerHTML += `
+                        <div onclick="openDMConversation('${fr.id}')" class="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-discord-dark cursor-pointer text-discord-textMuted hover:text-discord-textNormal transition-all">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background-color: ${fr.color}">
+                                    ${fr.displayName[0]}
+                                </div>
+                                <span class="truncate text-sm font-medium">${fr.displayName}</span>
+                            </div>
+                            <span class="w-2 h-2 rounded-full ${fr.status === 'online' ? 'bg-emerald-500' : 'bg-zinc-600'}"></span>
+                        </div>
+                    `;
+                });
+
+            } else {
+                // Modo Canais do Servidor
+                document.getElementById('home-indicator').className = "absolute left-0 w-1 bg-white rounded-r h-2 group-hover:h-5 transition-all";
+                document.getElementById('server-btn-home').className = "group relative flex items-center justify-center w-12 h-12 rounded-3xl hover:rounded-2xl bg-discord-dark hover:bg-discord-blurple text-discord-textNormal hover:text-white transition-all duration-300";
+
+                const server = servers.find(s => s.id === currentServerId);
+                if (!server) return;
+
+                header.innerHTML = `
+                    <span class="text-white text-sm truncate">${server.name}</span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="openRolesModal()" class="text-discord-textMuted hover:text-white" title="Configurações de Cargos"><i data-lucide="shield-alert" class="w-4 h-4"></i></button>
+                    </div>
+                `;
+
+                list.innerHTML = '';
+                server.channels.forEach(chan => {
+                    const isActive = (currentChannelId === chan.id);
+                    let prefixIcon = 'hash';
+                    if (chan.type === 'voice') prefixIcon = 'volume-2';
+                    if (chan.type === 'stage') prefixIcon = 'mic-2';
+                    if (chan.type === 'spoiler') prefixIcon = 'eye-off';
+
+                    const itemBtn = document.createElement('button');
+                    itemBtn.className = `w-full flex items-center justify-between px-2 py-1.5 rounded text-sm transition-all text-left ${isActive ? 'bg-discord-dark text-white font-medium' : 'text-discord-textMuted hover:bg-discord-dark/50 hover:text-discord-textNormal'}`;
+                    
+                    // Ação de cliques em canais
+                    if (chan.type === 'text' || chan.type === 'spoiler') {
+                        itemBtn.onclick = () => {
+                            currentChannelId = chan.id;
+                            pushToHistory('chat', currentServerId, currentChannelId);
+                            renderAll();
+                        };
+                    } else if (chan.type === 'voice' || chan.type === 'stage') {
+                        itemBtn.onclick = () => joinVoiceChannel(chan);
+                    }
+
+                    itemBtn.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="${prefixIcon}" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">${chan.name}</span>
+                        </div>
+                        ${chan.type === 'spoiler' ? '<span class="text-[10px] bg-discord-red text-white px-1 py-0.5 rounded-full font-bold">SPOILER</span>' : ''}
+                    `;
+                    list.appendChild(itemBtn);
+                });
+            }
+        }
+
+        // Renderização da Área Principal
+        function renderMainArea() {
+            const viewFriends = document.getElementById('view-friends');
+            const viewChat = document.getElementById('view-chat');
+
+            if (currentView === 'friends') {
+                viewFriends.classList.remove('hidden');
+                viewChat.classList.add('hidden');
+                renderFriendsList();
+                renderActiveNow();
+            } else {
+                viewFriends.classList.add('hidden');
+                viewChat.classList.remove('hidden');
+                renderChatArea();
+            }
+        }
+
+        // --- 5. RENDERIZAÇÃO DE CHAT E MENSAGENS ---
+        function renderChatArea() {
+            const server = servers.find(s => s.id === currentServerId);
+            const channel = server ? server.channels.find(c => c.id === currentChannelId) : null;
+            
+            // Verifica se é DM ou Canal de Servidor
+            const headerName = document.getElementById('chat-header-name');
+            const headerDesc = document.getElementById('chat-header-desc');
+            const headerPrefix = document.getElementById('chat-header-prefix');
+            const chatInput = document.getElementById('chat-input');
+
+            if (channel) {
+                headerPrefix.innerText = channel.type === 'spoiler' ? '👁️‍🗨️' : '#';
+                headerName.innerText = channel.name;
+                headerDesc.innerText = channel.desc || 'Sem descrição cadastrada.';
+                chatInput.placeholder = `Conversar em #${channel.name}`;
+            }
+
+            // Atualiza status do Boost do Servidor
+            const boostBtn = document.getElementById('server-boost-top-btn');
+            const boostText = document.getElementById('boost-button-text');
+            if (server) {
+                boostBtn.classList.remove('hidden');
+                boostText.innerText = `Impulsionar (${server.boostCount || 0} Boosts)`;
+            } else {
+                boostBtn.classList.add('hidden');
+            }
+
+            // Mensagens
+            const msgContainer = document.getElementById('messages-container');
+            if (!msgContainer) return;
+            msgContainer.innerHTML = '';
+
+            const currentChannelMsgs = messagesStore[currentChannelId] || [];
+            
+            if (currentChannelMsgs.length === 0) {
+                msgContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center p-8 text-discord-textMuted h-full">
+                        <i data-lucide="message-square" class="w-12 h-12 mb-3 text-discord-blurple"></i>
+                        <p class="font-bold text-white">Bem-vindo(a) ao início do canal!</p>
+                        <p class="text-xs">Este é o começo da história do canal.</p>
+                    </div>
+                `;
+            } else {
+                currentChannelMsgs.forEach(msg => {
+                    const isSpoiler = channel && channel.type === 'spoiler';
+                    
+                    const msgEl = document.createElement('div');
+                    msgEl.className = "flex items-start gap-4 hover:bg-discord-black/20 p-2 rounded transition-all group";
+                    msgEl.innerHTML = `
+                        <div onclick="triggerCopyCombo('${msg.name}')" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0 cursor-pointer hover:opacity-85" style="background-color: ${msg.color || '#5865F2'}">
+                            ${msg.name[0]}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span onclick="triggerCopyCombo('${msg.name}')" class="font-bold text-white text-sm hover:underline cursor-pointer" style="color: ${msg.color}">${msg.name}</span>
+                                ${msg.tag ? `<span class="bg-discord-blurple/20 text-discord-blurple text-[10px] px-1 py-0.5 rounded font-black">${msg.tag}</span>` : ''}
+                                <span class="text-[10px] text-discord-textMuted">Hoje às 20:50</span>
+                            </div>
+                            <div class="text-sm mt-1 text-discord-textNormal break-words">
+                                ${isSpoiler ? `<span onclick="revealSpoiler(this)" class="bg-discord-black text-transparent hover:bg-opacity-95 select-none rounded px-2 py-1 cursor-pointer transition-all border border-discord-black">SPOILER (Clique para revelar)</span><span class="hidden">${msg.text}</span>` : msg.text}
+                            </div>
+                        </div>
+                    `;
+                    msgContainer.appendChild(msgEl);
+                });
+            }
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+
+            // Membros do Servidor
+            const membersSidebar = document.getElementById('chat-members-sidebar');
+            if (!membersSidebar) return;
+            membersSidebar.innerHTML = `<h3 class="text-xs font-bold text-discord-textMuted uppercase mb-3 px-1">Membros</h3>`;
+            
+            // Adiciona você (User2026) na lista de membros lateral
+            membersSidebar.innerHTML += `
+                <div class="flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-discord-dark cursor-pointer transition-all">
+                    <div class="relative">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold" style="background-color: ${userProfile.color}">
+                            ${userProfile.displayName[0]}
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-discord-darker"></span>
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <div class="flex items-center gap-1">
+                            <span class="font-bold text-sm text-white truncate" style="color: ${userProfile.color}">${userProfile.displayName}</span>
+                            <span>${userProfile.tag}</span>
+                        </div>
+                        <span class="text-[10px] text-discord-textMuted block truncate">Jogando em 2026</span>
+                    </div>
+                </div>
+            `;
+
+            // Adiciona demais membros virtuais
+            friends.forEach(f => {
+                membersSidebar.innerHTML += `
+                    <div class="flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-discord-dark cursor-pointer transition-all">
+                        <div class="relative">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold" style="background-color: ${f.color}">
+                                ${f.displayName[0]}
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${f.status === 'online' ? 'bg-emerald-500' : 'bg-amber-500'} border-2 border-discord-darker"></span>
+                        </div>
+                        <div class="min-w-0 leading-tight">
+                            <span class="font-bold text-sm text-white truncate block" style="color: ${f.color}">${f.displayName}</span>
+                            <span class="text-[10px] text-discord-textMuted block truncate">${f.game}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Ação de Revelar Spoilers de 2026
+        function revealSpoiler(element) {
+            const hiddenText = element.nextSibling;
+            element.classList.add('hidden');
+            hiddenText.className = "text-discord-textNormal bg-zinc-800/40 px-2 py-1 rounded border border-zinc-700";
+        }
+
+        // Envio de Mensagem
+        function handleSendMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (!messagesStore[currentChannelId]) {
+                messagesStore[currentChannelId] = [];
+            }
+
+            messagesStore[currentChannelId].push({
+                authorId: userProfile.id,
+                name: userProfile.displayName,
+                tag: userProfile.tag,
+                text: text,
+                color: userProfile.color
+            });
+
+            input.value = '';
+            renderAll();
+        }
+
+        // --- 6. SISTEMAS DE COPIAR COM COMBO MULTIPLAYER (GODLIKE) ---
+        let copyComboCount = 0;
+        let copyResetTimeout = null;
+
+        function triggerCopyCombo(username) {
+            // Executa a cópia
+            const el = document.createElement('textarea');
+            el.value = `@${username.toLowerCase().replace(/\s/g, '')}`;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            copyComboCount++;
+            clearTimeout(copyResetTimeout);
+
+            const toast = document.getElementById('username-copy-toast');
+            const comboText = document.getElementById('copy-combo-text');
+            
+            const titles = [
+                "Copiado!",
+                "DOUBLE COPY!",
+                "TRIPLE COPY!",
+                "DOMINATING!",
+                "MEGA COPY!",
+                "UNSTOPPABLE!",
+                "WICKED SICK!",
+                "MONSTER COPY!",
+                "GODLIKE!!",
+                "BEYOND GODLIKE!!"
+            ];
+
+            let textToShow = titles[Math.min(copyComboCount - 1, titles.length - 1)];
+            if (comboText) comboText.innerText = textToShow;
+
+            if (toast) {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }
+
+            copyResetTimeout = setTimeout(() => {
+                if (toast) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(16px)';
+                }
+                copyComboCount = 0;
+            }, 3000);
+        }
+
+        // --- 7. EXCLUSIVIDADE DE IMPULSOS (SERVER BOOSTS) ---
+        function toggleServerBoostStatus() {
+            const server = servers.find(s => s.id === currentServerId);
+            if (!server) return;
+
+            // APENAS EU posso impulsionar grupos e servidores
+            server.boostCount = (server.boostCount || 0) + 1;
+            
+            // Renderização das recompensas por Nível em formato de Modal Customizado
+            let tier = 1;
+            let perks = "Mais emojis, qualidade de áudio de 128kbps.";
+            if (server.boostCount >= 7) {
+                tier = 3;
+                perks = "Emojis ilimitados, Áudio de 384kbps (Qualidade Suprema Rust), Banners e customizações.";
+            } else if (server.boostCount >= 2) {
+                tier = 2;
+                perks = "Áudio de 256kbps, Banners animados do servidor.";
+            }
+
+            // Exibir Notificação Customizada de Confirmação de Boost Exclusivo
+            const customOverlay = document.createElement('div');
+            customOverlay.className = "fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4";
+            customOverlay.innerHTML = `
+                <div class="bg-discord-dark max-w-md w-full rounded-lg border-2 border-fuchsia-500 p-6 flex flex-col items-center text-center shadow-2xl relative">
+                    <button onclick="this.parentElement.parentElement.remove()" class="absolute top-4 right-4 text-discord-textMuted hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    <span class="text-5xl mb-4 animate-bounce">💎</span>
+                    <h3 class="text-xl font-extrabold text-white bg-gradient-to-r from-fuchsia-400 via-pink-500 to-indigo-500 bg-clip-text text-transparent">VOCÊ IMPULSIONOU O GRUPO!</h3>
+                    <p class="text-sm text-discord-textNormal mt-2">Você é o único habilitado com Licença Suprema de Impulsão de 2026.</p>
+                    
+                    <div class="w-full bg-discord-black p-4 rounded-md my-4 space-y-1">
+                        <p class="text-xs font-bold text-fuchsia-400 uppercase">Nível Atual: Tier ${tier}</p>
+                        <p class="text-xs text-discord-textMuted">${perks}</p>
+                    </div>
+
+                    <button onclick="this.parentElement.parentElement.remove()" class="bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white font-bold text-sm px-6 py-2 rounded shadow-lg">Excelente</button>
+                </div>
+            `;
+            document.body.appendChild(customOverlay);
+            lucide.createIcons();
+
+            // Atualiza Qualidade de Áudio Simulada
+            const audioIndicator = document.getElementById('call-boost-indicator');
+            if (audioIndicator) {
+                if (tier === 3) audioIndicator.innerText = "Áudio: 384kbps (Qualidade Suprema)";
+                else if (tier === 2) audioIndicator.innerText = "Áudio: 256kbps (Alta Fidelidade)";
+                else audioIndicator.innerText = "Áudio: 128kbps (Intermediário)";
+            }
+
+            renderAll();
+        }
+
+        // --- 8. SISTEMA DE CHAMADA DE VÍDEO (RUST ENGINE 2026) ---
+        function joinVoiceChannel(chan) {
+            activeCall = {
+                channelId: chan.id,
+                channelName: chan.name,
+                type: chan.type,
+                isMuted: false,
+                isDeafened: false,
+                isCameraOn: false,
+                isSharingScreen: false
+            };
+
+            document.getElementById('call-interface').classList.remove('hidden');
+            document.getElementById('call-channel-name').innerText = chan.name;
+            document.getElementById('call-participants-count').innerText = `(Participando: 4)`;
+            
+            renderCallParticipants();
+        }
+
+        function disconnectCall() {
+            activeCall = null;
+            document.getElementById('call-interface').classList.add('hidden');
+            document.getElementById('screen-share-container').classList.add('hidden');
+        }
+
+        function renderCallParticipants() {
+            const grid = document.getElementById('call-users-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            // Você na Call
+            grid.innerHTML += `
+                <div class="bg-[#1e1f22] rounded-lg border border-white/5 relative flex flex-col items-center justify-center p-6 h-48 overflow-hidden group">
+                    <div class="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-black relative" style="background-color: ${userProfile.color}">
+                        ${userProfile.displayName[0]}
+                    </div>
+                    <span class="absolute bottom-3 left-3 bg-discord-black/60 text-white text-xs px-2 py-0.5 rounded flex items-center gap-1.5">
+                        ${userProfile.displayName}
+                        ${activeCall.isMuted ? '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-discord-red"></i>' : ''}
+                    </span>
+                    <video id="my-camera-feed" class="absolute inset-0 w-full h-full object-cover hidden"></video>
+                </div>
+            `;
+
+            // Demais participantes simulados
+            const participants = friends.slice(0, 3);
+            participants.forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-[#1e1f22] rounded-lg border border-white/5 relative flex flex-col items-center justify-center p-6 h-48 group">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-black relative" style="background-color: ${p.color}">
+                            ${p.displayName[0]}
+                        </div>
+                        <span class="absolute bottom-3 left-3 bg-discord-black/60 text-white text-xs px-2 py-0.5 rounded">
+                            ${p.displayName}
+                        </span>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // Toggles de Microfone, Câmera e Transmissão
+        function toggleMute() {
+            if (!activeCall) return;
+            activeCall.isMuted = !activeCall.isMuted;
+            document.getElementById('call-btn-mute').className = `p-3 ${activeCall.isMuted ? 'bg-discord-red hover:bg-opacity-80' : 'bg-discord-dark hover:bg-discord-darker'} text-white rounded-full transition-all shadow-md`;
+            renderCallParticipants();
+        }
+
+        function toggleDeafen() {
+            if (!activeCall) return;
+            activeCall.isDeafened = !activeCall.isDeafened;
+            document.getElementById('deafen-btn').className = `p-2 ${activeCall.isDeafened ? 'bg-discord-red text-white' : 'hover:bg-discord-dark text-discord-textMuted hover:text-white'} rounded transition-all`;
+        }
+
+        function toggleCamera() {
+            if (!activeCall) return;
+            activeCall.isCameraOn = !activeCall.isCameraOn;
+            
+            const btn = document.getElementById('call-btn-camera');
+            btn.className = `p-3 ${activeCall.isCameraOn ? 'bg-discord-green hover:bg-opacity-80' : 'bg-discord-dark hover:bg-discord-darker'} text-white rounded-full transition-all shadow-md`;
+            
+            const videoFeed = document.getElementById('my-camera-feed');
+            if (activeCall.isCameraOn) {
+                videoFeed.classList.remove('hidden');
+                // Simula câmera com animação fractal no canvas
+                startCameraSimulation();
+            } else {
+                videoFeed.classList.add('hidden');
+            }
+        }
+
+        function toggleScreenShare() {
+            if (!activeCall) return;
+            activeCall.isSharingScreen = !activeCall.isSharingScreen;
+
+            const btn = document.getElementById('call-btn-screenshare');
+            const streamContainer = document.getElementById('screen-share-container');
+            const gridUsers = document.getElementById('call-users-grid');
+
+            if (activeCall.isSharingScreen) {
+                btn.className = `p-3 bg-discord-fuchsia hover:bg-opacity-85 text-white rounded-full transition-all shadow-md`;
+                streamContainer.classList.remove('hidden');
+                gridUsers.className = "grid grid-cols-2 gap-2 w-72 h-full shrink-0";
+                startStreamCanvasSimulation();
+            } else {
+                btn.className = `p-3 bg-discord-dark hover:bg-discord-darker text-white rounded-full transition-all shadow-md`;
+                streamContainer.classList.add('hidden');
+                gridUsers.className = "grid grid-cols-2 gap-3 w-full max-w-full";
+            }
+        }
+
+        // --- 9. INTERATIVIDADE DO CANVAS DE GO LIVE (Zoom, Pan e Animação) ---
+        let scale = 1.0;
+        let panX = 0;
+        let panY = 0;
+        let isDragging = false;
+        let startX, startY;
+        let canvas, ctx;
+        let animationFrameId;
+
+        function setupZoomAndPanStream() {
+            canvas = document.getElementById('stream-canvas');
+            ctx = canvas.getContext('2d');
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startX = e.clientX - panX;
+                startY = e.clientY - panY;
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                panX = e.clientX - startX;
+                panY = e.clientY - startY;
+            });
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomFactor = 1.1;
+                if (e.deltaY < 0) {
+                    scale *= zoomFactor;
+                } else {
+                    scale /= zoomFactor;
+                }
+                scale = Math.min(Math.max(0.5, scale), 4.0); // limits
+            });
+        }
+
+        function startStreamCanvasSimulation() {
+            canvas.width = 600;
+            canvas.height = 360;
+
+            function draw() {
+                if (!activeCall || !activeCall.isSharingScreen) {
+                    cancelAnimationFrame(animationFrameId);
+                    return;
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.save();
+                ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+                ctx.scale(scale, scale);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+
+                // Fundo de matrix / cyber punk
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Desenho geométrico rotativo simulando código fonte do futuro
+                const time = Date.now() * 0.002;
+                ctx.strokeStyle = '#5865F2';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < 30; i++) {
+                    const x = canvas.width / 2 + Math.cos(time + i) * (50 + i * 4);
+                    const y = canvas.height / 2 + Math.sin(time + i) * (50 + i * 4);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Textos Simulados
+                ctx.fillStyle = '#dbdee1';
+                ctx.font = 'bold 16px monospace';
+                ctx.fillText("Rust-Compiler-Performance: 100% OK", 40, 60);
+                ctx.fillStyle = '#10b981';
+                ctx.fillText("Packet flow rate: 4.8MB/s (Direct Network Routing)", 40, 90);
+
+                ctx.restore();
+
+                // Atualiza canvas de popout se aberto
+                const popoutCanvas = document.getElementById('popout-canvas');
+                if (popoutCanvas && !popoutCanvas.parentElement.parentElement.classList.contains('hidden')) {
+                    const popoutCtx = popoutCanvas.getContext('2d');
+                    popoutCanvas.width = canvas.width;
+                    popoutCanvas.height = canvas.height;
+                    popoutCtx.drawImage(canvas, 0, 0);
+                }
+
+                animationFrameId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function startCameraSimulation() {
+            // Câmera simulada diretamente no background do usuário
+            const videoFeed = document.getElementById('my-camera-feed');
+            if (!videoFeed) return;
+            const parent = videoFeed.parentElement;
+            let fakeCamCanvas = parent.querySelector('.fake-cam-canvas');
+            if (!fakeCamCanvas) {
+                fakeCamCanvas = document.createElement('canvas');
+                fakeCamCanvas.className = "fake-cam-canvas absolute inset-0 w-full h-full object-cover rounded-lg";
+                parent.appendChild(fakeCamCanvas);
+            }
+            
+            const fakeCtx = fakeCamCanvas.getContext('2d');
+            function updateFakeCam() {
+                if (!activeCall || !activeCall.isCameraOn) {
+                    if (fakeCamCanvas) fakeCamCanvas.remove();
+                    return;
+                }
+                fakeCamCanvas.width = 200;
+                fakeCamCanvas.height = 150;
+                fakeCtx.fillStyle = '#2b2d31';
+                fakeCtx.fillRect(0, 0, fakeCamCanvas.width, fakeCamCanvas.height);
+                
+                // Círculo gradiente flutuante simulando o rosto
+                const time = Date.now() * 0.005;
+                const grad = fakeCtx.createRadialGradient(
+                    100 + Math.cos(time) * 15, 75 + Math.sin(time) * 10, 5,
+                    100 + Math.cos(time) * 15, 75 + Math.sin(time) * 10, 40
+                );
+                grad.addColorStop(0, '#eb459e');
+                grad.addColorStop(1, '#5865F2');
+                fakeCtx.fillStyle = grad;
+                fakeCtx.beginPath();
+                fakeCtx.arc(100 + Math.cos(time) * 15, 75 + Math.sin(time) * 10, 35, 0, Math.PI * 2);
+                fakeCtx.fill();
+
+                requestAnimationFrame(updateFakeCam);
+            }
+            updateFakeCam();
+        }
+
+        // Pop-out Flutuante Individual
+        function toggleIndividualPopout() {
+            const popout = document.getElementById('popout-individual-window');
+            popout.classList.toggle('hidden');
+        }
+
+        // --- 10. MENU DE CONVIDAR PARA A VOZ (SIDEBAR RÁPIDA) ---
+        function toggleVoiceInvitePane() {
+            const pane = document.getElementById('voice-invite-pane');
+            pane.classList.toggle('hidden');
+
+            const container = document.getElementById('voice-invite-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            friends.forEach(f => {
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-2 bg-discord-dark rounded border border-white/5">
+                        <span class="text-xs font-bold text-white">${f.displayName}</span>
+                        <button onclick="sendQuickVoiceInvite('${f.id}')" class="bg-discord-blurple text-[10px] px-2 py-1 rounded hover:bg-opacity-95 text-white font-bold">Convidar</button>
+                    </div>
+                `;
+            });
+        }
+
+        function sendQuickVoiceInvite(friendId) {
+            const fr = friends.find(f => f.id === friendId);
+            if (fr) {
+                // Notificação de convite enviado de forma limpa na UI
+                const container = document.getElementById('voice-invite-list');
+                const notify = document.createElement('div');
+                notify.className = "text-[10px] text-emerald-400 font-bold p-1 border border-emerald-500/30 bg-emerald-950/20 rounded mt-1";
+                notify.innerText = `Convite enviado para ${fr.displayName}!`;
+                container.appendChild(notify);
+                setTimeout(() => notify.remove(), 2000);
+            }
+        }
+
+        // --- 11. SISTEMA DE AMIGOS E DM ---
+        function filterFriends(tab) {
+            currentFriendFilter = tab;
+            
+            // Ajusta destaque dos botões
+            ['online', 'all', 'pending', 'blocked'].forEach(t => {
+                const btn = document.getElementById(`friend-filter-${t}`);
+                if (btn) {
+                    if (t === tab) {
+                        btn.className = "px-2 py-1 rounded bg-discord-darker text-white font-medium";
+                    } else {
+                        btn.className = "px-2 py-1 rounded text-discord-textMuted hover:bg-discord-darker hover:text-white transition-all";
+                    }
+                }
+            });
+
+            renderFriendsList();
+        }
+
+        // Aceitar solicitação de amizade vinda do outro usuário
+        function acceptFriendRequest(reqId) {
+            const reqIdx = friendRequests.findIndex(r => r.id === reqId);
+            if (reqIdx > -1) {
+                const req = friendRequests[reqIdx];
+                // Remove da lista de pendentes
+                friendRequests.splice(reqIdx, 1);
+                
+                // Adiciona na lista real de amigos
+                friends.push({
+                    id: req.id,
+                    username: req.username,
+                    displayName: req.displayName,
+                    status: 'online',
+                    game: 'Conversando no Discord 2026',
+                    color: req.color || '#a78bfa'
+                });
+
+                renderAll();
+            }
+        }
+
+        // Recusar ou cancelar solicitação de amizade
+        function declineFriendRequest(reqId) {
+            const reqIdx = friendRequests.findIndex(r => r.id === reqId);
+            if (reqIdx > -1) {
+                friendRequests.splice(reqIdx, 1);
+                renderAll();
+            }
+        }
+
+        function renderFriendsList() {
+            const container = document.getElementById('friends-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (currentFriendFilter === 'pending') {
+                // RENDERIZAR PEDIDOS DE AMIZADE PENDENTES (Recebidos e Enviados)
+                if (friendRequests.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-discord-textMuted py-12">
+                            <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-55"></i>
+                            <p class="text-sm">Nenhum pedido de amizade pendente.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return;
+                }
+
+                friendRequests.forEach(req => {
+                    const isIncoming = req.direction === 'incoming';
+                    container.innerHTML += `
+                        <div class="flex items-center justify-between p-3 bg-discord-darker/60 rounded-lg border border-white/5 transition-all">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold" style="background-color: ${req.color || '#5865F2'}">
+                                    ${req.displayName[0]}
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-sm leading-none flex items-center gap-1">
+                                        ${req.displayName}
+                                        <span class="text-xs text-discord-textMuted">@${req.username}</span>
+                                    </h4>
+                                    <p class="text-xs text-discord-textMuted mt-1">${isIncoming ? 'Pedido de amizade recebido' : 'Pedido de amizade enviado'}</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                ${isIncoming ? `
+                                    <button onclick="acceptFriendRequest('${req.id}')" class="p-2 bg-discord-green hover:bg-opacity-90 rounded text-white flex items-center justify-center" title="Aceitar"><i data-lucide="check" class="w-4 h-4"></i></button>
+                                    <button onclick="declineFriendRequest('${req.id}')" class="p-2 bg-discord-red hover:bg-opacity-90 rounded text-white flex items-center justify-center" title="Recusar"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                ` : `
+                                    <button onclick="declineFriendRequest('${req.id}')" class="px-3 py-1.5 bg-discord-dark hover:bg-discord-black rounded text-xs text-discord-textNormal" title="Cancelar">Cancelar</button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                });
+                lucide.createIcons();
+                return;
+            }
+
+            let filtered = friends;
+            if (currentFriendFilter === 'online') {
+                filtered = friends.filter(f => f.status === 'online' || f.status === 'idle');
+            } else if (currentFriendFilter === 'blocked') {
+                filtered = []; // Simuladamente vazio
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-discord-textMuted py-12">
+                        <i data-lucide="ghost" class="w-12 h-12 mx-auto mb-2 opacity-55"></i>
+                        <p class="text-sm">Ninguém por aqui...</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(f => {
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-3 hover:bg-discord-darker rounded-lg border border-transparent hover:border-white/5 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold relative" style="background-color: ${f.color}">
+                                ${f.displayName[0]}
+                                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${f.status === 'online' ? 'bg-emerald-500' : 'bg-amber-500'} border-2 border-discord-dark"></span>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-bold text-sm leading-none flex items-center gap-1">
+                                    ${f.displayName}
+                                    <span class="text-xs text-discord-textMuted">@${f.username}</span>
+                                </h4>
+                                <p class="text-xs text-discord-textMuted mt-1">Jogando: <span class="text-discord-textNormal">${f.game}</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openDMConversation('${f.id}')" class="p-2 bg-discord-dark hover:bg-discord-black rounded text-discord-textNormal" title="Enviar Mensagem"><i data-lucide="message-square" class="w-4 h-4"></i></button>
+                            <button onclick="joinVoiceChannel({id: 'temp', name: 'Chamada Privada'})" class="p-2 bg-discord-dark hover:bg-discord-black rounded text-discord-textNormal" title="Iniciar Chamada"><i data-lucide="phone" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function openAddFriendSection() {
+            const el = document.getElementById('add-friend-section');
+            el.classList.toggle('hidden');
+        }
+
+        // Enviar pedido de amizade interativo (Eles aceitam na hora de forma simulada!)
+        function sendFriendRequest() {
+            const input = document.getElementById('add-friend-username');
+            const feedback = document.getElementById('add-friend-feedback');
+            if (!input || !feedback) return;
+            const user = input.value.trim().toLowerCase();
+
+            if (!user) return;
+
+            feedback.classList.remove('hidden');
+            if (friends.some(f => f.username === user)) {
+                feedback.className = "text-xs mt-2 text-discord-red font-bold";
+                feedback.innerText = "Você já é amigo deste usuário!";
+                return;
+            }
+
+            // Cria um pedido enviado
+            const cleanUser = user.replace(/[^a-zA-Z0-9]/g, '');
+            const computedDisplayName = cleanUser.charAt(0).toUpperCase() + cleanUser.slice(1);
+            
+            const newRequest = {
+                id: `req_${Date.now()}`,
+                username: user,
+                displayName: computedDisplayName,
+                direction: 'outgoing',
+                color: '#60a5fa'
+            };
+
+            friendRequests.push(newRequest);
+            feedback.className = "text-xs mt-2 text-discord-green font-bold";
+            feedback.innerText = `Solicitação enviada com sucesso para @${user}! Eles estão online e vão aceitar seu pedido em alguns segundos...`;
+            
+            input.value = '';
+            renderAll();
+
+            // Simula o amigo aceitando de forma autônoma após 3 segundos!
+            setTimeout(() => {
+                const idx = friendRequests.findIndex(r => r.id === newRequest.id);
+                if (idx > -1) {
+                    // Remove de pendentes
+                    friendRequests.splice(idx, 1);
+                    // Adiciona nos amigos
+                    friends.push({
+                        id: `friend_${Date.now()}`,
+                        username: user,
+                        displayName: computedDisplayName,
+                        status: 'online',
+                        game: 'Conversando no Discord 2026',
+                        color: '#' + Math.floor(Math.random()*16777215).toString(16)
+                    });
+                    
+                    // Exibe aviso visual
+                    const toast = document.getElementById('username-copy-toast');
+                    const comboText = document.getElementById('copy-combo-text');
+                    if (comboText && toast) {
+                        comboText.innerText = `NOVO AMIGO: @${user}!`;
+                        toast.style.opacity = '1';
+                        toast.style.transform = 'translateY(0)';
+                        setTimeout(() => {
+                            toast.style.opacity = '0';
+                            toast.style.transform = 'translateY(16px)';
+                        }, 4000);
+                    }
+                    renderAll();
+                }
+            }, 4000);
+        }
+
+        function renderActiveNow() {
+            const container = document.getElementById('active-now-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const playing = friends.filter(f => f.game !== 'Sem Atividades');
+            playing.forEach(p => {
+                container.innerHTML += `
+                    <div class="bg-discord-black/40 p-3 rounded border border-white/5 hover:bg-discord-black/60 transition-all cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs bg-discord-blurple/20 text-discord-blurple px-1.5 py-0.5 rounded font-black uppercase">JOGANDO AGORA</span>
+                            <span class="text-[10px] text-discord-textMuted">Há 1h</span>
+                        </div>
+                        <h4 class="text-white font-bold text-sm mt-1.5">${p.displayName}</h4>
+                        <p class="text-xs text-discord-textMuted">${p.game}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function openDMConversation(friendId) {
+            const fr = friends.find(f => f.id === friendId);
+            if (!fr) return;
+
+            // Simula entrada no chat de DM privado
+            currentServerId = null;
+            currentChannelId = `dm_${fr.id}`;
+            currentView = 'chat';
+
+            // Cria canais de DM se não houver mensagens guardadas
+            if (!messagesStore[currentChannelId]) {
+                messagesStore[currentChannelId] = [
+                    { authorId: fr.id, name: fr.displayName, tag: 'Amigo', text: 'E aí! Como estão os testes de rede de 2026?', color: fr.color }
+                ];
+            }
+
+            // Atualiza cabeçalho do Chat para DM privada
+            pushToHistory('chat', null, currentChannelId);
+            renderAll();
+
+            const headerName = document.getElementById('chat-header-name');
+            const headerDesc = document.getElementById('chat-header-desc');
+            const headerPrefix = document.getElementById('chat-header-prefix');
+            
+            headerPrefix.innerText = '@';
+            headerName.innerText = fr.displayName;
+            headerDesc.innerText = `Esta é uma conversa direta e segura de criptografia de ponta a ponta com @${fr.username}.`;
+        }
+
+        // --- 12. CONFIGURAÇÕES DE PERSONALIZAÇÃO DE PERFIL ---
+        function openProfileCustomizer() {
+            openSettingsModal('appearance');
+        }
+
+        function openSettingsModal(tab) {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            switchSettingsTab(tab);
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function switchSettingsTab(tab) {
+            ['appearance', 'accessibility', 'developer'].forEach(t => {
+                const btn = document.getElementById(`settings-tab-${t}`);
+                const content = document.getElementById(`tab-content-${t}`);
+                if (btn && content) {
+                    if (t === tab) {
+                        btn.className = "w-full text-left px-3 py-2 rounded text-sm font-medium transition-all text-white bg-discord-dark";
+                        content.classList.remove('hidden');
+                    } else {
+                        btn.className = "w-full text-left px-3 py-2 rounded text-sm font-medium transition-all text-discord-textMuted hover:text-white hover:bg-discord-dark";
+                        content.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        function applyIdentityChanges() {
+            const dispInput = document.getElementById('input-display-name').value;
+            const tagInput = document.getElementById('input-profile-tag').value;
+            const colorInput = document.getElementById('input-profile-color').value;
+
+            userProfile.displayName = dispInput || 'User2026';
+            userProfile.tag = tagInput || '';
+            userProfile.color = colorInput;
+
+            // Aplica var para cor do avatar
+            document.documentElement.style.setProperty('--my-color', colorInput);
+
+            // Atualiza rodapé do perfil
+            document.getElementById('my-display-name').innerText = userProfile.displayName;
+            document.getElementById('my-badge').innerText = userProfile.tag;
+            document.getElementById('my-avatar-indicator').style.backgroundColor = colorInput;
+
+            renderAll();
+        }
+
+        // Sincroniza a cor do input hexadecimal se digitado manualmente
+        function syncColorPicker(type) {
+            if (type === 'profile') {
+                const val = document.getElementById('input-profile-color-text').value;
+                document.getElementById('input-profile-color').value = val;
+                applyIdentityChanges();
+            }
+        }
+
+        function adjustFontSize(size) {
+            document.getElementById('font-size-val').innerText = `${size}px`;
+            const containers = document.querySelectorAll('#messages-container .text-sm');
+            containers.forEach(el => {
+                el.style.fontSize = `${size}px`;
+            });
+        }
+
+        // --- 13. QUICK SWITCHER GLOBAL (Ctrl+K) ---
+        window.onkeydown = function(e) {
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                openQuickSwitcher();
+            }
+        };
+
+        function openQuickSwitcher() {
+            const modal = document.getElementById('quick-switcher-modal');
+            modal.classList.remove('hidden');
+            const input = document.getElementById('quick-switcher-input');
+            input.focus();
+            input.value = '';
+            renderQuickSwitcherResults('');
+        }
+
+        function closeQuickSwitcherOnOverlay(event) {
+            document.getElementById('quick-switcher-modal').classList.add('hidden');
+        }
+
+        function handleQuickSwitcherKey(event) {
+            const value = event.target.value;
+            renderQuickSwitcherResults(value);
+        }
+
+        function renderQuickSwitcherResults(query) {
+            const container = document.getElementById('quick-switcher-results');
+            if (!container) return;
+            container.innerHTML = '';
+
+            // Parser especial de Link de Convite de 2026
+            if (query.includes('discord.gg/') || query.startsWith('http')) {
+                container.innerHTML = `
+                    <div onclick="joinViaInviteLink('${query}')" class="p-3 bg-discord-blurple/20 text-discord-blurple rounded border border-discord-blurple/40 hover:bg-discord-blurple/30 cursor-pointer transition-all">
+                        <p class="text-xs font-bold uppercase">Entrar via Link de Convite Detectado</p>
+                        <p class="text-sm text-white font-mono mt-1">${query}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Busca por canais ou servidores
+            servers.forEach(srv => {
+                srv.channels.forEach(chan => {
+                    if (chan.name.toLowerCase().includes(query.toLowerCase())) {
+                        container.innerHTML += `
+                            <div onclick="navigateToSwitcherResult('${srv.id}', '${chan.id}')" class="p-2 hover:bg-discord-dark rounded cursor-pointer flex justify-between items-center text-sm">
+                                <span class="text-discord-textNormal">#${chan.name}</span>
+                                <span class="text-[10px] text-discord-textMuted uppercase font-bold">${srv.name}</span>
+                            </div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        function joinViaInviteLink(link) {
+            document.getElementById('quick-switcher-modal').classList.add('hidden');
+            
+            // Simulação de criação e junção ao servidor correspondente
+            const newServer = {
+                id: `server_${Date.now()}`,
+                name: 'Servidor Ingressado de 2026',
+                icon: '🚀',
+                channels: [
+                    { id: 'chan_new_1', name: 'lobby-convidado', type: 'text', desc: 'Canal recém-descoberto via Link de Convite.' }
+                ],
+                roles: [],
+                boostCount: 0
+            };
+            servers.push(newServer);
+            selectServer(newServer.id);
+        }
+
+        function navigateToSwitcherResult(srvId, chanId) {
+            document.getElementById('quick-switcher-modal').classList.add('hidden');
+            currentServerId = srvId;
+            currentChannelId = chanId;
+            currentView = 'chat';
+            pushToHistory('chat', srvId, chanId);
+            renderAll();
+        }
+
+        // --- 14. SISTEMA DE COSMETIC GDC SHOP ---
+        function openShopModal() {
+            document.getElementById('shop-modal').classList.remove('hidden');
+        }
+
+        function closeShopModal() {
+            document.getElementById('shop-modal').classList.add('hidden');
+        }
+
+        function purchaseCosmetic(symbol, color) {
+            userProfile.tag = symbol;
+            userProfile.color = color;
+            document.getElementById('input-profile-tag').value = symbol;
+            document.getElementById('input-profile-color').value = color;
+            applyIdentityChanges();
+            closeShopModal();
+        }
+
+        // --- 15. CRIAR SERVIDORES ---
+        function openCreateServerModal() {
+            document.getElementById('create-server-modal').classList.remove('hidden');
+        }
+
+        function closeCreateServerModal() {
+            document.getElementById('create-server-modal').classList.add('hidden');
+        }
+
+        function submitCreateServer() {
+            const nameInput = document.getElementById('create-server-name').value.trim();
+            const typeInput = document.getElementById('create-server-type').value;
+
+            if (!nameInput) return;
+
+            let srvChannels = [
+                { id: `chan_${Date.now()}_1`, name: 'geral', type: 'text', desc: 'Chat principal do servidor.' },
+                { id: `chan_${Date.now()}_2`, name: 'Voz', type: 'voice' }
+            ];
+
+            if (typeInput === 'spoiler') {
+                srvChannels.push({ id: `chan_${Date.now()}_3`, name: 'spoilers-exclusivos', type: 'spoiler', desc: 'Canal livre de Spoilers!' });
+            }
+
+            const newSrv = {
+                id: `server_${Date.now()}`,
+                name: nameInput,
+                icon: nameInput[0].toUpperCase(),
+                channels: srvChannels,
+                roles: [
+                    { id: `role_${Date.now()}_1`, name: 'Dono', color: '#ED4245', permissions: { admin: true, bypassSlowmode: true, manageRoles: true } }
+                ],
+                boostCount: 0
+            };
+
+            servers.push(newSrv);
+            closeCreateServerModal();
+            selectServer(newSrv.id);
+        }
+
+        // --- 16. GERENCIADOR DE CARGOS E PERMISSÕES (AVANÇADO) ---
+        function openRolesModal() {
+            const server = servers.find(s => s.id === currentServerId);
+            if (!server) return;
+
+            document.getElementById('roles-modal').classList.remove('hidden');
+            renderRolesList(server);
+        }
+
+        function closeRolesModal() {
+            document.getElementById('roles-modal').classList.add('hidden');
+        }
+
+        function renderRolesList(server) {
+            const container = document.getElementById('roles-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            server.roles.forEach(role => {
+                container.innerHTML += `
+                    <div onclick="selectRoleToEdit('${role.id}')" class="flex items-center justify-between p-2 rounded cursor-pointer hover:bg-discord-dark transition-all text-sm text-discord-textNormal">
+                        <span class="font-bold" style="color: ${role.color}">${role.name}</span>
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5 text-discord-textMuted"></i>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function selectRoleToEdit(roleId) {
+            const server = servers.find(s => s.id === currentServerId);
+            if (!server) return;
+
+            const role = server.roles.find(r => r.id === roleId);
+            if (!role) return;
+
+            selectedRoleId = roleId;
+            const container = document.getElementById('role-editor-container');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <!-- Botão Fechar -->
+                <button onclick="closeRolesModal()" class="absolute top-4 right-4 bg-discord-darkest p-1.5 rounded-full hover:bg-discord-red hover:text-white text-discord-textMuted transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+
+                <h3 class="text-white text-lg font-bold mb-4">Editar Cargo: <span style="color: ${role.color}">${role.name}</span></h3>
+
+                <div class="space-y-4 flex-1 overflow-y-auto pr-2">
+                    <div>
+                        <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Nome do Cargo</label>
+                        <input type="text" id="edit-role-name" value="${role.name}" class="w-full bg-discord-black text-white px-3 py-2 rounded border border-discord-black outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-discord-textMuted uppercase mb-1.5">Cor do Cargo</label>
+                        <input type="color" id="edit-role-color" value="${role.color}" class="w-full h-10 p-0 bg-transparent border-none cursor-pointer">
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-discord-textMuted uppercase mt-4">Permissões Especiais de 2026</h4>
+                        
+                        <!-- Permissão Administrador -->
+                        <div class="flex items-center justify-between p-3 bg-discord-black/40 rounded border border-white/5">
+                            <div>
+                                <h5 class="text-white text-xs font-bold">Administrador</h5>
+                                <p class="text-[10px] text-discord-textMuted">Otorga todos os privilégios máximos e irrestritos do servidor.</p>
+                            </div>
+                            <input type="checkbox" id="perm-admin" ${role.permissions.admin ? 'checked' : ''} class="accent-discord-blurple w-4 h-4">
+                        </div>
+
+                        <!-- Permissão Bypass Slowmode -->
+                        <div class="flex items-center justify-between p-3 bg-discord-black/40 rounded border border-white/5">
+                            <div>
+                                <h5 class="text-white text-xs font-bold">Bypass Slowmode</h5>
+                                <p class="text-[10px] text-discord-textMuted">Nova de 2026: Permite contornar e ignorar o modo lento em canais congestionados.</p>
+                            </div>
+                            <input type="checkbox" id="perm-bypass-slow" ${role.permissions.bypassSlowmode ? 'checked' : ''} class="accent-discord-blurple w-4 h-4">
+                        </div>
+
+                        <!-- Permissão Manage Roles -->
+                        <div class="flex items-center justify-between p-3 bg-[#111214]/40 rounded border border-white/5">
+                            <div>
+                                <h5 class="text-white text-xs font-bold">Gerenciar Cargos</h5>
+                                <p class="text-[10px] text-discord-textMuted">Permite criar, deletar ou reordenar cargos abaixo deste na hierarquia.</p>
+                            </div>
+                            <input type="checkbox" id="perm-manage-roles" ${role.permissions.manageRoles ? 'checked' : ''} class="accent-discord-blurple w-4 h-4">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 mt-6 border-t border-discord-black/20 pt-4">
+                    <button onclick="saveRoleChanges()" class="bg-discord-green hover:bg-opacity-95 text-white font-bold text-sm px-5 py-2 rounded transition-all">Salvar Alterações</button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // Salvar alterações de cargos e permissões
+        function saveRoleChanges() {
+            const server = servers.find(s => s.id === currentServerId);
+            if (!server) return;
+
+            const role = server.roles.find(r => r.id === selectedRoleId);
+            if (!role) return;
+
+            role.name = document.getElementById('edit-role-name').value;
+            role.color = document.getElementById('edit-role-color').value;
+            role.permissions.admin = document.getElementById('perm-admin').checked;
+            role.permissions.bypassSlowmode = document.getElementById('perm-bypass-slow').checked;
+            role.permissions.manageRoles = document.getElementById('perm-manage-roles').checked;
+
+            renderRolesList(server);
+            renderAll();
+            
+            // Sucesso visual temporário no editor de cargos
+            const container = document.getElementById('role-editor-container');
+            if (container) {
+                const alertEl = document.createElement('div');
+                alertEl.className = "absolute bottom-16 right-6 bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded shadow-2xl";
+                alertEl.innerText = "Cargo atualizado com sucesso!";
+                container.appendChild(alertEl);
+                setTimeout(() => alertEl.remove(), 2500);
+            }
+        }
+
+        function addNewRole() {
+            const server = servers.find(s => s.id === currentServerId);
+            if (!server) return;
+
+            const newRole = {
+                id: `role_${Date.now()}`,
+                name: 'Novo Cargo',
+                color: '#949ba4',
+                permissions: { admin: false, bypassSlowmode: false, manageRoles: false }
+            };
+
+            server.roles.push(newRole);
+            renderRolesList(server);
+            selectRoleToEdit(newRole.id);
+        }
+
+        // --- 17. REQUISITO: FUNÇÕES DE HISTÓRICO AUXILIARES ---
+        function changeView(view) {
+            currentView = view;
+            currentServerId = null;
+            currentChannelId = null;
+            pushToHistory(view, null, null);
+            renderAll();
+        }
+    </script>
+</body>
+</html>
